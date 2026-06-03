@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار النظم الإسلامية الشامل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #d35400;
+            --accent-color: #e67e22;
+            --bg-color: #f4f6f7;
+            --text-color: #333;
+            --correct-bg: #d4edda;
+            --correct-border: #c3e6cb;
+            --correct-text: #155724;
+            --wrong-bg: #f8d7da;
+            --wrong-border: #f5c6cb;
+            --wrong-text: #721c24;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), 
+                        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--accent-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-weight: 800;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .credit {
+            font-size: 1.2em;
+            color: var(--secondary-color);
+            font-weight: 600;
+            background: #fff3e0;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .instructions {
+            background: #eaf2f8;
+            padding: 15px;
+            border-radius: 8px;
+            border-right: 4px solid var(--primary-color);
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .question-card {
+            background: #ffffff;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e0e0e0;
+            transition: transform 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .question-text {
+            font-size: 1.25em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 5px;
+            margin-left: 10px;
+            font-size: 0.9em;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .option-label:hover {
+            background: #e2e6ea;
+            border-color: #dae0e5;
+        }
+
+        .option-label input[type="radio"] {
+            margin-left: 15px;
+            transform: scale(1.3);
+            cursor: pointer;
+        }
+
+        /* Result highlighting classes */
+        .option-label.correct {
+            background: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text) !important;
+        }
+
+        .option-label.wrong {
+            background: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: var(--wrong-text) !important;
+        }
+
+        .option-label.disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+
+        .feedback-text {
+            font-weight: bold;
+            margin-top: 15px;
+            display: none;
+            font-size: 1.1em;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .feedback-text.correct-text {
+            background: var(--correct-bg);
+            color: var(--correct-text);
+            border: 1px solid var(--correct-border);
+            display: block;
+        }
+
+        .feedback-text.wrong-text {
+            background: var(--wrong-bg);
+            color: var(--wrong-text);
+            border: 1px solid var(--wrong-border);
+            display: block;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.5em;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 5px 15px rgba(44, 62, 80, 0.4);
+            margin-top: 40px;
+        }
+
+        .submit-btn:hover {
+            background: #1a252f;
+            transform: translateY(-2px);
+        }
+
+        #results-container {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background: #fff;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--accent-color);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .stat-correct { background: var(--correct-bg); color: var(--correct-text); }
+        .stat-wrong { background: var(--wrong-bg); color: var(--wrong-text); }
+        .stat-percentage { background: #e3f2fd; color: #0d47a1; }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            h1 { font-size: 2em; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .question-card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>اختبار النظم الإسلامية الشامل</h1>
+        <div class="credit">إعداد قيس جازي</div>
+    </header>
+
+    <div class="instructions">
+        <strong>تعليمات الاختبار:</strong> 
+        يتكون هذا الاختبار من 40 سؤالاً اختيار من متعدد تغطي كافة وحدات مادة "النظم الإسلامية". يرجى اختيار الإجابة الصحيحة لكل سؤال ثم الضغط على زر "تسليم الاختبار" في النهاية لمعرفة النتيجة بالتفصيل.
+    </div>
+
+    <form id="exam-form">
+        <!-- Questions Container -->
+        <div id="questions-container"></div>
+
+        <button type="button" class="submit-btn" onclick="submitExam()">تسليم الاختبار وإظهار النتيجة</button>
+    </form>
+
+    <!-- Results Section -->
+    <div id="results-container">
+        <h2 style="color: var(--primary-color); font-size: 2em; margin-bottom: 20px;">النتيجة النهائية</h2>
+        <div class="score-circle" id="total-score">0/40</div>
+        <div class="stats-grid">
+            <div class="stat-box stat-correct">
+                إجابات صحيحة: <span id="correct-count">0</span>
+            </div>
+            <div class="stat-box stat-wrong">
+                إجابات خاطئة: <span id="wrong-count">0</span>
+            </div>
+            <div class="stat-box stat-percentage">
+                النسبة المئوية: <span id="percentage">0%</span>
+            </div>
+        </div>
+        <p style="margin-top: 20px; font-size: 1.2em; font-weight: bold;" id="feedback-msg"></p>
+        <button class="submit-btn" style="margin-top: 20px; background: var(--secondary-color);" onclick="location.reload()">إعادة الاختبار</button>
+    </div>
+</div>
+
+<script>
+    // Exam Data Based on the Document
+    const examData = [
+        // النظام الجنائي والعقوبات
+        {
+            q: "شروط حد الزنا تشمل شهادة أربعة رجال عدول، ما هي العقوبة المقررة للزاني غير المحصن؟",
+            options: [
+                { text: "الرجم حتى الموت", value: "A" },
+                { text: "جلد مائة وتغريب عام", value: "B" },
+                { text: "جلد ثمانين جلدة", value: "C" },
+                { text: "الحبس سنة كاملة", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "حد القذف هو الرمي بالزنا ولم تكتمل البينة، ما هي عقوبته المادية التي نصت عليها الآية الكريمة؟",
+            options: [
+                { text: "جلد مائة جلدة", value: "A" },
+                { text: "جلد ثمانين جلدة", value: "B" },
+                { text: "السجن والتعزير", value: "C" },
+                { text: "الرجم", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "قطع البالغ الإسلام بكفر عزما، أو قولاً، أو فعلا، أو استهزاءً، يسمى في الفقه الإسلامي بـ:",
+            options: [
+                { text: "الحرابة", value: "A" },
+                { text: "التعزير", value: "B" },
+                { text: "الردة", value: "C" },
+                { text: "القصاص", value: "D" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "عقوبة السرقة هي قطع اليد اليمنى من الرسغ، ما هو الشرط الأساسي في الشيء المسروق ليقام الحد؟",
+            options: [
+                { text: "أن يكون نصاباً محرزاً ملكاً لغيره لا شبهة له فيه", value: "A" },
+                { text: "أن يكون طعاماً يسد الرمق", value: "B" },
+                { text: "أن يكون أقل من نصاب السرقة", value: "C" },
+                { text: "أن يكون ملقى في الطريق العام", value: "D" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "عقوبة الحرابة تختلف باختلاف الجريمة، متى يسقط حد الحرابة عن المحارب؟",
+            options: [
+                { text: "إذا عفا عنه ولي المقتول", value: "A" },
+                { text: "إذا تاب بعد القبض عليه", value: "B" },
+                { text: "إذا دفع فدية مالية كبرى", value: "C" },
+                { text: "إذا تاب المحارب قبل القبض عليه", value: "D" }
+            ],
+            answer: "D"
+        },
+        {
+            q: "في نظام العقوبات الإسلامي، القصاص لا يكون إلا في حالة:",
+            options: [
+                { text: "القتل العمد", value: "A" },
+                { text: "القتل شبه العمد", value: "B" },
+                { text: "القتل الخطأ", value: "C" },
+                { text: "جميع أنواع القتل", value: "D" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "عقوبة غير مقدرة تجب حقاً لله أو الآدمي في كل جريمة ليس فيها حد ولا كفارة، وتخضع لتقدير الحاكم:",
+            options: [
+                { text: "القصاص", value: "A" },
+                { text: "الحد المقدر", value: "B" },
+                { text: "التعزير", value: "C" },
+                { text: "الدية المغلظة", value: "D" }
+            ],
+            answer: "C"
+        },
+        // النظام القضائي
+        {
+            q: "ما هو الحكم الشرعي لتولي القضاء في الإسلام كما اتفق الفقهاء؟",
+            options: [
+                { text: "فرض عين", value: "A" },
+                { text: "فرض كفاية", value: "B" },
+                { text: "سنة مؤكدة", value: "C" },
+                { text: "مباح", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "من المبادئ العامة للقضاء في الإسلام التحذير من الظلم وتأثر القاضي بالمؤثرات، حيث نهى النبي ﷺ أن يقضي القاضي وهو:",
+            options: [
+                { text: "في حالة رضا", value: "A" },
+                { text: "غضبان", value: "B" },
+                { text: "مسافر", value: "C" },
+                { text: "فرحان", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "من شروط القاضي التي وضعها الفقهاء، شرط اختلفوا فيه، حيث اشترطه الجمهور وأجازه الحنفية في قضايا الأموال فقط:",
+            options: [
+                { text: "الإسلام", value: "A" },
+                { text: "البلوغ", value: "B" },
+                { text: "الذكورة", value: "C" },
+                { text: "العقل", value: "D" }
+            ],
+            answer: "C"
+        },
+        // النظام الاجتماعي
+        {
+            q: "من الأخطار الخارجية التي تهدد الأسرة مفهوم (الجندر)، والذي يعني باختصار:",
+            options: [
+                { text: "المساواة في الحقوق والواجبات الشرعية", value: "A" },
+                { text: "وسيلة لإلغاء الفروق البيولوجية ورفض الاختلاف بين الذكر والأنثى", value: "B" },
+                { text: "الاهتمام بحقوق الطفل ورعايته", value: "C" },
+                { text: "تنظيم النسل في الأسرة", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "من عواقب الشذوذ الجنسي التي دل عليها القرآن الكريم في قصة قوم لوط:",
+            options: [
+                { text: "انتشار الطاعون فقط", value: "A" },
+                { text: "انعدام التناسل والتكاثر فقط", value: "B" },
+                { text: "نزول عذاب الله وغضبه عليهم وحجارة من سجيل", value: "C" },
+                { text: "الفقر والجوع في المجتمع", value: "D" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "جعل الله تعالى البر بالوالدين في القرآن الكريم في المرتبة:",
+            options: [
+                { text: "الأولى قبل توحيد الله", value: "A" },
+                { text: "الثانية بعد توحيد الله وعبادته", value: "B" },
+                { text: "الثالثة بعد إقامة الصلاة", value: "C" },
+                { text: "الرابعة بعد إيتاء الزكاة", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "من الحقوق المقررة للزوجة على زوجها في النظام الاجتماعي الإسلامي:",
+            options: [
+                { text: "النفقة والمهر وحسن العشرة", value: "A" },
+                { text: "طاعته ولو في معصية الله", value: "B" },
+                { text: "الإنفاق المادي على جميع أقاربها", value: "C" },
+                { text: "الخروج من البيت دون إذنه للزيارات", value: "D" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "من صور تعزيز الروابط الاجتماعية العامة في المجتمع الإسلامي:",
+            options: [
+                { text: "حسن التعامل مع الجيران", value: "A" },
+                { text: "مقاطعة الأقارب لتجنب المشاكل", value: "B" },
+                { text: "الانعزال عن المجتمع طلباً للسلامة", value: "C" },
+                { text: "التركيز على مصلحة النفس فقط", value: "D" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "بيّن النبي ﷺ أن أعظم الدنانير أجراً في الإنفاق هو:",
+            options: [
+                { text: "دينار أنفقته في سبيل الله (الجهاد)", value: "A" },
+                { text: "دينار أنفقته على أهلك", value: "B" },
+                { text: "دينار تصدقت به على مسكين", value: "C" },
+                { text: "دينار في عتق رقبة", value: "D" }
+            ],
+            answer: "B"
+        },
+        // النظام السياسي
+        {
+            q: "من مبادئ النظام السياسي في الإسلام أن السيادة المطلقة تكون للـ:",
+            options: [
+                { text: "الحاكم (ولي الأمر)", value: "A" },
+                { text: "الشعب فقط", value: "B" },
+                { text: "الشرع (الكتاب والسنة)", value: "C" },
+                { text: "الأعراف والتقاليد القبلية", value: "D" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "هي طريقة شرعية لاختيار الحاكم من قبل الأمة للحكم بالشرع، تتضمن التزام الرعية بالطاعة والتزام الحاكم بتطبيق شرع الله:",
+            options: [
+                { text: "الانتخابات النيابية", value: "A" },
+                { text: "البيعة", value: "B" },
+                { text: "الوراثة المطلقة", value: "C" },
+                { text: "التغلب والقهر", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "طاعة الرعية لولي الأمر (الحاكم) في الإسلام مقيدة بشرطين أساسيين هما:",
+            options: [
+                { text: "أن يكون الأمر منصوصاً عليه في الدستور وأن يوافق هوى الرعية", value: "A" },
+                { text: "ألا يأمر بمعصية، وأن يكون الأمر في حدود الاستطاعة", value: "B" },
+                { text: "أن يكون الحاكم معصوماً وأن يحقق لهم الثراء", value: "C" },
+                { text: "ألا يحاسبهم على أخطائهم وأن يوفر لهم الرفاهية", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "من أهم واجبات الحاكم في النظام السياسي الإسلامي:",
+            options: [
+                { text: "حفظ الدين وإقامة الحدود ونشر الأمن", value: "A" },
+                { text: "جمع الثروات الشخصية لتأمين مستقبله", value: "B" },
+                { text: "إجبار جميع الناس على الدخول في الإسلام", value: "C" },
+                { text: "إلغاء مبدأ الشورى لتسريع القرارات", value: "D" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "ما هو دور (أهل الحل والعقد) في النظام السياسي الإسلامي؟",
+            options: [
+                { text: "إدارة الشؤون المالية والاقتصادية للدولة", value: "A" },
+                { text: "ترشيح الخليفة ومبايعته وعزله", value: "B" },
+                { text: "جمع الزكاة والصدقات من الأغنياء", value: "C" },
+                { text: "كتابة الدستور المدني للدولة", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "ما هو رأي أكثر الفقهاء المعاصرين في حكم الانتخابات العامة (التصويت المعاصر)؟",
+            options: [
+                { text: "محرمة لأنها تشبه أنظمة الكفار", value: "A" },
+                { text: "جائزة لغلبة المصالح فيها على المفاسد وتحقيقها لرضا الأمة", value: "B" },
+                { text: "مكروهة ولا يجوز العمل بها إلا للمضطر", value: "C" },
+                { text: "باطلة قطعا ولا أصل لها", value: "D" }
+            ],
+            answer: "B"
+        },
+        // النظام الاقتصادي
+        {
+            q: "الملكية التي توجد بإيجاد الله تعالى ويملكها عموم الأمة ولا يختص بها أحد بعينه كالأنهار والبراري والمرافق العامة، تسمى:",
+            options: [
+                { text: "ملكية الدولة", value: "A" },
+                { text: "الملكية الخاصة", value: "B" },
+                { text: "الملكية العامة", value: "C" },
+                { text: "الملكية التعاونية", value: "D" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "أقر النظام الاقتصادي الإسلامي الحرية الاقتصادية لكنه قيدها بضوابط منها:",
+            options: [
+                { text: "أن يكون النشاط مشروعاً وعدم إلحاق الضرر بالآخرين", value: "A" },
+                { text: "تحقيق أقصى ربح بأي وسيلة ممكنة", value: "B" },
+                { text: "إطلاق الحرية تماماً بدون أي تدخل من الدولة", value: "C" },
+                { text: "منع التملك الفردي بشكل قاطع", value: "D" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "من أبرز وسائل تحقيق (التكافل الاجتماعي) في النظام الاقتصادي الإسلامي:",
+            options: [
+                { text: "الاحتكار والمضاربة", value: "A" },
+                { text: "التعامل بالربا لتنمية الأموال", value: "B" },
+                { text: "الزكاة والوقف والقرض الحسن", value: "C" },
+                { text: "التطفيف في المكيال والميزان", value: "D" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "من أهداف النظام الاقتصادي الإسلامي:",
+            options: [
+                { text: "زيادة الفوارق الطبقية بين الأغنياء والفقراء", value: "A" },
+                { text: "تحقيق حد الكفاية لأفراده وتخفيف التفاوت الكبير في توزيع الثروة", value: "B" },
+                { text: "التركيز على إنتاج السلع الكمالية والمكلفة فقط", value: "C" },
+                { text: "حرمان الأفراد من التملك الفردي لصالح الدولة", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "تنقسم أحكام النظام الاقتصادي الإسلامي إلى ثابتة ومتغيرة، من الأمثلة على الأحكام الثابتة:",
+            options: [
+                { text: "تقدير رواتب الموظفين في الدولة", value: "A" },
+                { text: "وضع أنظمة وقوانين السير والمرور", value: "B" },
+                { text: "حرمة الربا وحل البيع", value: "C" },
+                { text: "مقدار الخراج على الأراضي المفتوحة", value: "D" }
+            ],
+            answer: "C"
+        },
+        // النظام الأخلاقي
+        {
+            q: "خلق إسلامي معناه مطابقة الخبر للواقع في اعتقاد المتكلم، واعتبره الإسلام سبباً للنجاة من كرب الدنيا والآخرة:",
+            options: [
+                { text: "الصدق", value: "A" },
+                { text: "الأمانة", value: "B" },
+                { text: "الحياء", value: "C" },
+                { text: "الإيثار", value: "D" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "التواضع يمنع الفخر والتعالي، وقد أخبر النبي ﷺ أنه لا يدخل الجنة من كان في قلبه مثقال ذرة من:",
+            options: [
+                { text: "حياء", value: "A" },
+                { text: "كبر", value: "B" },
+                { text: "خجل", value: "C" },
+                { text: "إيثار", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "الخلق الذي يبعث الإنسان على تجنب ما قبحه الشرع، ويمنع من التقصير في حق ذوي الحقوق، وهو شعبة من شعب الإيمان:",
+            options: [
+                { text: "التواضع", value: "A" },
+                { text: "الخجل", value: "B" },
+                { text: "الحياء", value: "C" },
+                { text: "الإيثار", value: "D" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "تقديم الآخرين على النفس طلباً لرضا الله في النفع لهم والدفع عنهم، وهو من أعلى مراتب الأخلاق الإسلامية:",
+            options: [
+                { text: "الأمانة", value: "A" },
+                { text: "الصدق", value: "B" },
+                { text: "التواضع", value: "C" },
+                { text: "الإيثار", value: "D" }
+            ],
+            answer: "D"
+        },
+        {
+            q: "من الأمانات التي يتهاون بها الناس كثيراً، والتي اعتبر النبي ﷺ فاعلها من أشر الناس منزلة يوم القيامة:",
+            options: [
+                { text: "حفظ السر بين الأصدقاء", value: "A" },
+                { text: "إفشاء الأسرار الزوجية", value: "B" },
+                { text: "إتقان العمل الوظيفي", value: "C" },
+                { text: "إسناد الأمر إلى أهله", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "أحد أسس الأخلاق في الإسلام يعني أن القيم الأخلاقية تنسجم مع السنن الإلهية وقوانين الكون والحياة، وهو:",
+            options: [
+                { text: "الأساس العلمي", value: "A" },
+                { text: "الأساس الإلزامي", value: "B" },
+                { text: "الأساس الواقعي", value: "C" },
+                { text: "الأساس الجزائي", value: "D" }
+            ],
+            answer: "A"
+        },
+        {
+            q: "الوفاء بالعهد من القيم الأخلاقية الإسلامية العظيمة، وقد أصل الإسلام لتجريم الغدر قبل القوانين الدولية التي أقرت ذلك في مؤتمر لاهاي عام:",
+            options: [
+                { text: "1948م", value: "A" },
+                { text: "1907م", value: "B" },
+                { text: "1995م", value: "C" },
+                { text: "2000م", value: "D" }
+            ],
+            answer: "B"
+        },
+        // النظام العقدي
+        {
+            q: "هو الإيمان الجازم بالله وملائكته وكتبه ورسله واليوم الآخر والقدر، ويعتبر المحرك الأساسي للمسلم:",
+            options: [
+                { text: "النظام الاقتصادي", value: "A" },
+                { text: "النظام العقدي (العقيدة)", value: "B" },
+                { text: "النظام الأخلاقي", value: "C" },
+                { text: "النظام القضائي", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "من أركان الإيمان الستة التي تضمنها حديث جبريل عليه السلام المشهور عندما سأل النبي ﷺ عن الإيمان:",
+            options: [
+                { text: "إقامة الصلاة", value: "A" },
+                { text: "صوم رمضان", value: "B" },
+                { text: "الإيمان بالقدر خيره وشره", value: "C" },
+                { text: "إيتاء الزكاة", value: "D" }
+            ],
+            answer: "C"
+        },
+        {
+            q: "من مظاهر الانحراف العقدي المعاصر، وهي عبارة عن حركة فكرية وفلسفية تنفي وجود الإله والأديان:",
+            options: [
+                { text: "العلمانية", value: "A" },
+                { text: "الإلحاد", value: "B" },
+                { text: "الاشتراكية", value: "C" },
+                { text: "الرأسمالية", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "من أبرز أسباب ظهور الإلحاد في ديار المسلمين في العصر الحديث:",
+            options: [
+                { text: "قوة التكوين الشرعي", value: "A" },
+                { text: "ضعف التكوين الشرعي والانبهار بالماديات الغربية", value: "B" },
+                { text: "الاهتمام الزائد بدراسة القرآن الكريم", value: "C" },
+                { text: "التمسك الصارم بالسنة النبوية", value: "D" }
+            ],
+            answer: "B"
+        },
+        {
+            q: "الركن الخامس من أركان العقيدة (الإيمان باليوم الآخر) يتضمن الاعتقاد الجازم بـ:",
+            options: [
+                { text: "فتنة القبر وعذابه ونعيمه", value: "A" },
+                { text: "الصراط والميزان ونشر الصحف", value: "B" },
+                { text: "الحوض والجنة والنار ورؤية المؤمنين لله", value: "C" },
+                { text: "جميع ما ذكر صحيح", value: "D" }
+            ],
+            answer: "D"
+        },
+        {
+            q: "من آثار الإيمان بالعقيدة الإسلامية الصحيحة على الفرد والمجتمع:",
+            options: [
+                { text: "تحرير العقل من الخرافات والأوهام والشعور بالعزة", value: "A" },
+                { text: "الضياع والوقوع في الشكوك والأوهام", value: "B" },
+                { text: "الشقاء والتعاسة وضنك العيش", value: "C" },
+                { text: "الخوف الدائم من المستقبل", value: "D" }
+            ],
+            answer: "A"
+        }
+    ];
+
+    // Render Questions dynamically
+    const container = document.getElementById('questions-container');
+    let answeredQuestions = new Set();
+    
+    examData.forEach((item, index) => {
+        const questionNum = index + 1;
+        let optionsHtml = '';
+        
+        item.options.forEach(opt => {
+            optionsHtml += `
+                <label class="option-label" id="label-q${questionNum}-${opt.value}">
+                    <input type="radio" name="q${questionNum}" value="${opt.value}" onchange="checkAnswer(${questionNum}, '${opt.value}', '${item.answer}')">
+                    ${opt.text}
+                </label>
+            `;
+        });
+
+        const questionHtml = `
+            <div class="question-card" id="card-q${questionNum}">
+                <div class="question-text">
+                    <span class="question-number">${questionNum}</span>
+                    ${item.q}
+                </div>
+                <div class="options">
+                    ${optionsHtml}
+                </div>
+                <div class="feedback-text" id="feedback-q${questionNum}"></div>
+            </div>
+        `;
+        container.innerHTML += questionHtml;
+    });
+
+    // Handle Immediate Feedback
+    function checkAnswer(qNum, selectedValue, correctValue) {
+        if (answeredQuestions.has(qNum)) return;
+        answeredQuestions.add(qNum);
+
+        // Disable all inputs for this question to prevent changing answer
+        const labels = document.querySelectorAll(`#card-q${qNum} .option-label`);
+        labels.forEach(label => {
+            label.classList.add('disabled');
+            const input = label.querySelector('input');
+            if(input) input.disabled = true;
+        });
+
+        const selectedLabel = document.getElementById(`label-q${qNum}-${selectedValue}`);
+        const correctLabel = document.getElementById(`label-q${qNum}-${correctValue}`);
+        const feedbackDiv = document.getElementById(`feedback-q${qNum}`);
+
+        if (selectedValue === correctValue) {
+            selectedLabel.classList.add('correct');
+            feedbackDiv.textContent = 'إجابة صحيحة! ✓';
+            feedbackDiv.className = 'feedback-text correct-text';
+        } else {
+            selectedLabel.classList.add('wrong');
+            correctLabel.classList.add('correct');
+            // Extract the correct text ignoring the hidden radio input
+            const correctText = correctLabel.textContent.trim();
+            feedbackDiv.innerHTML = `إجابة خاطئة! ✗ <br> الإجابة الصحيحة هي: <strong>${correctText}</strong>`;
+            feedbackDiv.className = 'feedback-text wrong-text';
+        }
+    }
+
+    // Handle Form Submission & Grading
+    function submitExam() {
+        let score = 0;
+        let answeredCount = answeredQuestions.size;
+
+        if (answeredCount < examData.length) {
+            const confirmSubmit = confirm(`لقد أجبت على ${answeredCount} من أصل ${examData.length} سؤال. هل أنت متأكد أنك تريد تسليم الاختبار؟`);
+            if (!confirmSubmit) return;
+        }
+
+        // Grading Validation for final score calculation
+        examData.forEach((item, index) => {
+            const questionNum = index + 1;
+            const selectedOption = document.querySelector(`input[name="q${questionNum}"]:checked`);
+            const correctValue = item.answer;
+            
+            // Highlight Correct Answer Always (in case user left it blank)
+            const correctLabel = document.getElementById(`label-q${questionNum}-${correctValue}`);
+            correctLabel.classList.add('correct');
+
+            if (selectedOption) {
+                const selectedValue = selectedOption.value;
+                if (selectedValue === correctValue) {
+                    score++;
+                } else {
+                    const wrongLabel = document.getElementById(`label-q${questionNum}-${selectedValue}`);
+                    wrongLabel.classList.add('wrong');
+                }
+            }
+            
+            // Disable all inputs
+            const radios = document.querySelectorAll(`input[name="q${questionNum}"]`);
+            radios.forEach(radio => radio.disabled = true);
+        });
+
+        // Show Results
+        const totalQuestions = examData.length;
+        const percentage = Math.round((score / totalQuestions) * 100);
+        const wrongCount = totalQuestions - score;
+
+        document.getElementById('total-score').innerText = `${score}/${totalQuestions}`;
+        document.getElementById('correct-count').innerText = score;
+        document.getElementById('wrong-count').innerText = wrongCount;
+        document.getElementById('percentage').innerText = `${percentage}%`;
+
+        const feedbackMsg = document.getElementById('feedback-msg');
+        if (percentage >= 90) {
+            feedbackMsg.innerText = "ممتاز! أداء رائع جداً.";
+            feedbackMsg.style.color = "#2e7d32";
+        } else if (percentage >= 75) {
+            feedbackMsg.innerText = "جيد جداً! استمر في التقدم.";
+            feedbackMsg.style.color = "#1565c0";
+        } else if (percentage >= 50) {
+            feedbackMsg.innerText = "نجاح! ولكن تحتاج إلى مزيد من المراجعة.";
+            feedbackMsg.style.color = "#f57f17";
+        } else {
+            feedbackMsg.innerText = "حاول مرة أخرى، راجع المادة العلمية جيداً.";
+            feedbackMsg.style.color = "#c62828";
+        }
+
+        // Hide submit button and show results
+        document.querySelector('.submit-btn').style.display = 'none';
+        const resultsContainer = document.getElementById('results-container');
+        resultsContainer.style.display = 'block';
+        
+        // Scroll to results
+        resultsContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
